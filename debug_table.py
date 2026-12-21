@@ -1,6 +1,9 @@
 from functools import wraps
-from typing import Any
+from typing import Any, Iterable
 
+
+def is_sequence(obj) -> bool:
+    return hasattr(obj, "__len__") and hasattr(obj, "__iter__") and hasattr(obj, "__getitem__")
 
 def limit_print_depth(method):
     @wraps(method)
@@ -16,7 +19,8 @@ class DebugTable:
     vert: str = "┃"
     horiz: str = "━"
     both: str = "╋"
-    col_gutter: int = 3
+    col_gutter: int = 3  # Total width between columns
+    max_elements_shown: int = 10  # How many elements to print from a sequence at most
 
     def __init__(
         self,
@@ -64,7 +68,7 @@ class DebugTable:
     @limit_print_depth
     def header(self, *headers: str):
         """Print a header row with divider below.
-        
+
         Uses the header formats (first in the tuples of `self.col_formats`)
         to format the headers. Must get a number of headers equal to
         `self.num_cols`.
@@ -75,18 +79,51 @@ class DebugTable:
         )
         print(self.indent + self.divider_row)
 
+    def _split_value(self, value: Any, str_fmt: str, val_fmt: str, num_lines: int) -> Iterable[str]:
+        lines_left = num_lines
+        if is_sequence(value):
+            if len(value) <= self.max_elements_shown:
+                yield from (f"{el:{val_fmt}}" for el in value)
+                lines_left -= len(value)
+            else:
+                yield from (f"{el:{val_fmt}}" for el in value[: num_lines // 2])
+                yield f"{'...':{str_fmt}}"
+                yield from (f"{el:{val_fmt}}" for el in value[-((num_lines - 1) // 2) :])
+                lines_left = 0
+        else:
+            if isinstance(value, str):
+                yield f"{value:{str_fmt}}"
+            else:
+                yield f"{value:{val_fmt}}"
+            lines_left -= 1
+
+        if lines_left:
+            empty_col = f"{'':{str_fmt}}"
+            for _ in range(lines_left):
+                yield empty_col
+
     @limit_print_depth
     def row(self, *values: Any):
         """Print a row of values.
-        
-        Uses the value formats (second in the tuples of 
+
+        Uses the value formats (second in the tuples of
         `self.col_formats`) to format the values. Must get a number of
         values equal to `self.num_cols`.
         """
-        print(
-            self.indent
-            + self.col_sep.join(f"{value:{fmt}}" for value, (_, fmt) in zip(values, self.col_formats))
+        num_lines = min(
+            self.max_elements_shown,
+            max(getattr(value, "__len__", lambda: 1)() for value in values),
         )
+
+        # Print an empty row between arrays
+        if num_lines > 1:
+            print(self.indent + self.empty_row)
+        for line_strings in zip(*(
+            self._split_value(value, *col_format, num_lines)
+            for value, col_format in zip(values, self.col_formats)
+        )):
+            print(self.indent + self.col_sep.join(line_strings))
+
 
 class DebugTableAscii(DebugTable):
     vert = "|"
