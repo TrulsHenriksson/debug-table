@@ -20,7 +20,7 @@ class DebugTable:
     horiz: str = "━"
     both: str = "╋"
     col_gutter: int = 3  # Total width between columns
-    max_elements_shown: int = 10  # How many elements to print from a sequence at most
+    max_lines_per_row: int = 10  # How many elements to print from a sequence at most (at least 2)
 
     def __init__(
         self,
@@ -95,7 +95,7 @@ class DebugTable:
             yield f"{value:{str_fmt}}"
             lines_left -= 1
         elif is_sequence(value):
-            if len(value) <= self.max_elements_shown:
+            if len(value) <= self.max_lines_per_row:
                 yield from (f"{el:{val_fmt}}" for el in value)
                 lines_left -= len(value)
             else:
@@ -120,7 +120,7 @@ class DebugTable:
         `self.col_formats`) to format the values.
         """
         num_lines = min(
-            self.max_elements_shown,
+            self.max_lines_per_row,
             max(
                 len(value) if not isinstance(value, str) and hasattr(value, "__len__") else 1
                 for value in values

@@ -45,7 +45,6 @@ For an example of nested tables, check out `examples/heron_sqrt.py`. The full co
 ```python
 from debug_table import DebugTable
 
-
 outer_table = DebugTable("^7", ("^20", "<20.16f"), print_depth=2)
 inner_table = outer_table.nest(("^12", ">12"), ("^20", "<20.16f"))
 innerest_table = inner_table.nest("^3", "^4", "^5", "^4", "^3", "^3")
@@ -151,6 +150,6 @@ Result:
              ┃ 0.5403023058681398   ┃                     
 (...)
 ```
-Containers longer than 10 elements are written with `...` between the beginning and end. To change this number, subclass `DebugTable` and override the `max_elements_shown` attribute. 
+Containers longer than 10 elements are written with `...` between the beginning and end. To change this number, subclass `DebugTable` and override the `max_lines_per_row` attribute.
 
 The style of the table separators can also be changed by overriding class attributes.
