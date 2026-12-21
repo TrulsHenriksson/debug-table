@@ -91,7 +91,10 @@ class DebugTable:
 
     def _split_value(self, value: Any, str_fmt: str, val_fmt: str, num_lines: int) -> Iterable[str]:
         lines_left = num_lines
-        if is_sequence(value):
+        if isinstance(value, str):
+            yield f"{value:{str_fmt}}"
+            lines_left -= 1
+        elif is_sequence(value):
             if len(value) <= self.max_elements_shown:
                 yield from (f"{el:{val_fmt}}" for el in value)
                 lines_left -= len(value)
@@ -101,10 +104,7 @@ class DebugTable:
                 yield from (f"{el:{val_fmt}}" for el in value[-((num_lines - 1) // 2) :])
                 lines_left = 0
         else:
-            if isinstance(value, str):
-                yield f"{value:{str_fmt}}"
-            else:
-                yield f"{value:{val_fmt}}"
+            yield f"{value:{val_fmt}}"
             lines_left -= 1
 
         if lines_left:
@@ -121,7 +121,10 @@ class DebugTable:
         """
         num_lines = min(
             self.max_elements_shown,
-            max(getattr(value, "__len__", lambda: 1)() for value in values),
+            max(
+                len(value) if not isinstance(value, str) and hasattr(value, "__len__") else 1
+                for value in values
+            ),
         )
 
         # Print an empty row between arrays
