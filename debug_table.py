@@ -1,80 +1,89 @@
-from dataclasses import dataclass, field
 from functools import wraps
-from typing import Iterable, Sequence, Any
-from itertools import chain, repeat
+from typing import Any
 
 
-def repeat_last[T](values: Sequence[T]) -> Iterable[T]:
-    return chain(values, repeat(values[-1]))
-
-
-def require_column_count(method):
+def limit_print_depth(method):
     @wraps(method)
-    def wrapper(self, *args, **kwargs):
-        if not hasattr(self, "num_cols") or self.num_cols is None:
-            raise RuntimeError("The number of columns must be fixed before this can be used")
+    def wrapper(self: DebugTable, *args, **kwargs):
+        if self.print_depth <= 0:
+            return
         return method(self, *args, **kwargs)
 
     return wrapper
 
 
-@dataclass
 class DebugTable:
-    header_fmts: list[str] = field(default_factory=lambda: ["^12"])
-    value_fmts: list[str] = field(default_factory=lambda: [">12.8g"])
-
-    col_sep: str = "┃"
-    row_sep: str = "━"
-    intersection: str = "╋"
+    vert: str = "┃"
+    horiz: str = "━"
+    both: str = "╋"
     col_gutter: int = 3
 
-    # parent: DebugTable | None = None
+    def __init__(
+        self,
+        *col_formats: tuple[str, str] | str,
+        parent: DebugTable | None = None,
+        print_depth: int = 1 << 31,  # Practically infinite
+    ):
+        """Class for printing nested debug output tables.
 
-    def __post_init__(self):
-        self.sep = f"{self.col_sep:^{self.col_gutter}}"
-        self.cross = f"{self.intersection:{self.row_sep}^{self.col_gutter}}"
+        Parameters
+        ----------
+        col_formats : tuple[str, str] or str
+            Tuples of formats for headers and values respectively. Used
+            in f-strings like `f"{header:{format}}"`, so should consist
+            of a full format specification, without the fill part. See
+            https://docs.python.org/3/library/string.html#format-specification-mini-language.
+        parent : DebugTable or None
+            Which table to nest this table within.
+        print_depth : int (default: infinite)
+            How many nested tables to display, including this one.
+        """
+        self.col_formats = [(fmt, fmt) if isinstance(fmt, str) else fmt for fmt in col_formats]
+        self.num_cols = len(self.col_formats)
+        self.parent = parent
+        self.print_depth = print_depth
 
+        self.col_sep = f"{self.vert:^{self.col_gutter}}"
+        self.cross = f"{self.both:{self.horiz}^{self.col_gutter}}"
+
+        self.empty_row = self.col_sep.join(f"{'': {fmt}}" for fmt, _ in self.col_formats)
+        self.divider_row = self.cross.join(f"{'':{self.horiz}{fmt}}" for fmt, _ in self.col_formats)
+        self.indent = "" if self.parent is None else self.parent.indent + self.parent.empty_row
+
+    def child(self, *col_formats: tuple[str, str] | str) -> DebugTable:
+        return DebugTable(*col_formats, parent=self, print_depth=self.print_depth - 1)
+
+    @limit_print_depth
     def header(self, *headers: str):
-        # The number of columns is now known
-        self.num_cols = len(headers)
-
         print(
-            *(f"{header:{fmt}}" for header, fmt in zip(headers, repeat_last(self.header_fmts))),
-            sep=self.sep,
+            self.indent
+            + self.col_sep.join(f"{header:{fmt}}" for header, (fmt, _) in zip(headers, self.col_formats))
         )
-        print(self.divider_row())
+        print(self.indent + self.divider_row)
 
-    @require_column_count
+    @limit_print_depth
     def row(self, *values: Any):
-        if len(values) != self.num_cols:
-            raise ValueError(f"Expected {self.num_cols} values, got {len(values)}")
-
         print(
-            *(f"{value:{fmt}}" for value, fmt in zip(values, repeat_last(self.value_fmts))),
-            sep=self.sep,
-        )
-
-    @require_column_count
-    def empty_row(self):
-        return self.sep.join(
-            f"{'': {fmt}}" for _, fmt in zip(range(self.num_cols), repeat_last(self.header_fmts))
-        )
-
-    @require_column_count
-    def divider_row(self):
-        return self.cross.join(
-            f"{'':{self.row_sep}{fmt}}"
-            for _, fmt in zip(range(self.num_cols), repeat_last(self.header_fmts))
+            self.indent
+            + self.col_sep.join(f"{value:{fmt}}" for value, (_, fmt) in zip(values, self.col_formats))
         )
 
 
 if __name__ == "__main__":
-    table = DebugTable(["^12", "^20"], [">12", "<20.16f"])
+    outer_table = DebugTable(("^7", "^7"), ("^20", "<20.16f"), print_depth=2)
+    inner_table = outer_table.child(("^12", ">12"), ("^20", "<20.16f"))
+    innerest_table = inner_table.child("^3", "^4", "^5", "^4", "^3", "^3")
 
-    # Heron's algorithm for sqrt(2)
-    x = 1.0
-    table.header("Iteration", "Value")
-    table.row("", x)
-    for i in range(6):
-        x = 0.5 * (x + 2 / x)
-        table.row(i + 1, x)
+    outer_table.header("n", "sqrt(n)")
+    for n in range(1, 10):
+        # Heron's algorithm for sqrt(n)
+        x = n / 2
+        inner_table.header("Iteration", "Approximation")
+        inner_table.row(0, x)
+        for i in range(6):
+            x = 0.5 * (x + n / x)
+
+            innerest_table.header(*"One_more_table just for fun".split())
+            inner_table.row(i + 1, x)
+
+        outer_table.row(n, x)
