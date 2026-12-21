@@ -3,6 +3,8 @@ Easily pretty-print runtime data in nested tables.
 
 Designed especially for numerical algorithms, where it's convenient to only change one value to get a higher or lower level of detail in the debug output.
 
+For even simpler code to do the same without nesting, check out [this GitHub Gist](https://gist.github.com/TrulsHenriksson/dc7a5b3dfc40693095255cfbcef9fde6).
+
 ## Basic example
 
 Consider the minimal example from `examples/runaway_process.py`. We want to illustrate a runaway process by printing a table of the values in each iteration.
