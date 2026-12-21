@@ -51,7 +51,7 @@ class DebugTable:
         self.indent = "" if self.parent is None else self.parent.indent + self.parent.empty_row
 
     def child(self, *col_formats: tuple[str, str] | str) -> DebugTable:
-        return DebugTable(*col_formats, parent=self, print_depth=self.print_depth - 1)
+        return self.__class__(*col_formats, parent=self, print_depth=self.print_depth - 1)
 
     @limit_print_depth
     def header(self, *headers: str):
@@ -68,9 +68,14 @@ class DebugTable:
             + self.col_sep.join(f"{value:{fmt}}" for value, (_, fmt) in zip(values, self.col_formats))
         )
 
+class DebugTableAscii(DebugTable):
+    vert = "|"
+    horiz = "-"
+    both = "+"
+
 
 if __name__ == "__main__":
-    outer_table = DebugTable(("^7", "^7"), ("^20", "<20.16f"), print_depth=2)
+    outer_table = DebugTableAscii(("^7", "^7"), ("^20", "<20.16f"), print_depth=2)
     inner_table = outer_table.child(("^12", ">12"), ("^20", "<20.16f"))
     innerest_table = inner_table.child("^3", "^4", "^5", "^4", "^3", "^3")
 
