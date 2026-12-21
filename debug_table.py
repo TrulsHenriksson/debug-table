@@ -25,8 +25,9 @@ class DebugTable:
     def __init__(
         self,
         *col_formats: tuple[str, str] | str,
-        parent: DebugTable | None = None,
         print_depth: int = 1 << 31,  # Practically infinite
+        file=None,
+        indent: str = "",
     ):
         """Class for printing nested debug output tables.
 
@@ -37,22 +38,24 @@ class DebugTable:
             in f-strings like `f"{header:{format}}"`, so should consist
             of a full format specification, without the fill part. See
             https://docs.python.org/3/library/string.html#format-specification-mini-language.
-        parent : DebugTable or None
-            Which table to nest this table within.
         print_depth : int (default: infinite)
             How many nested tables to display, including this one.
+        file : SupportsWrite or None
+            File to write the table to.
+        indent : str (default: "")
+            What to prefix the table with.
         """
         self.col_formats = [(fmt, fmt) if isinstance(fmt, str) else fmt for fmt in col_formats]
-        self.parent = parent
         self.print_depth = print_depth
+        self.file = file
+        self.indent = indent
 
         self.col_sep = f"{self.vert:^{self.col_gutter}}"
         self.cross = f"{self.both:{self.horiz}^{self.col_gutter}}"
         self.empty_row = self.col_sep.join(f"{'': {fmt}}" for fmt, _ in self.col_formats)
         self.divider_row = self.cross.join(f"{'':{self.horiz}{fmt}}" for fmt, _ in self.col_formats)
-        self.indent = "" if self.parent is None else self.parent.indent + self.parent.empty_row
 
-    def child(self, *col_formats: tuple[str, str] | str) -> DebugTable:
+    def nest(self, *col_formats: tuple[str, str] | str) -> DebugTable:
         """Create a table nested within this one.
 
         Parameters
@@ -63,21 +66,28 @@ class DebugTable:
             of a full format specification, without the fill part. See
             https://docs.python.org/3/library/string.html#format-specification-mini-language.
         """
-        return self.__class__(*col_formats, parent=self, print_depth=self.print_depth - 1)
+        return self.__class__(
+            *col_formats,
+            print_depth=self.print_depth - 1,
+            file=self.file,
+            indent=self.indent + self.empty_row,
+        )
 
     @limit_print_depth
     def header(self, *headers: str):
         """Print a header row with divider below.
 
         Uses the header formats (first in the tuples of `self.col_formats`)
-        to format the headers. Must get a number of headers equal to
-        `self.num_cols`.
+        to format the headers.
         """
         print(
             self.indent
-            + self.col_sep.join(f"{header:{fmt}}" for header, (fmt, _) in zip(headers, self.col_formats))
+            + self.col_sep.join(
+                f"{header:{fmt}}" for header, (fmt, _) in zip(headers, self.col_formats)
+            ),
+            file=self.file,
         )
-        print(self.indent + self.divider_row)
+        print(self.indent + self.divider_row, file=self.file)
 
     def _split_value(self, value: Any, str_fmt: str, val_fmt: str, num_lines: int) -> Iterable[str]:
         lines_left = num_lines
@@ -107,8 +117,7 @@ class DebugTable:
         """Print a row of values.
 
         Uses the value formats (second in the tuples of
-        `self.col_formats`) to format the values. Must get a number of
-        values equal to `self.num_cols`.
+        `self.col_formats`) to format the values.
         """
         num_lines = min(
             self.max_elements_shown,
@@ -117,35 +126,15 @@ class DebugTable:
 
         # Print an empty row between arrays
         if num_lines > 1:
-            print(self.indent + self.empty_row)
+            print(self.indent + self.empty_row, file=self.file)
         for line_strings in zip(*(
             self._split_value(value, *col_format, num_lines)
             for value, col_format in zip(values, self.col_formats)
         )):
-            print(self.indent + self.col_sep.join(line_strings))
+            print(self.indent + self.col_sep.join(line_strings), file=self.file)
 
 
 class DebugTableAscii(DebugTable):
     vert = "|"
     horiz = "-"
     both = "+"
-
-
-if __name__ == "__main__":
-    outer_table = DebugTable("^7", ("^20", "<20.16f"), print_depth=2)
-    inner_table = outer_table.child(("^12", ">12"), ("^20", "<20.16f"))
-    innerest_table = inner_table.child("^3", "^4", "^5", "^4", "^3", "^3")
-
-    outer_table.header("n", "sqrt(n)")
-    for n in range(1, 10):
-        # Heron's algorithm for sqrt(n)
-        x = n / 2
-        inner_table.header("Iteration", "Approximation")
-        inner_table.row(0, x)
-        for i in range(6):
-            x = 0.5 * (x + n / x)
-
-            innerest_table.header(*"One more table just for fun".split())
-            inner_table.row(i + 1, x)
-
-        outer_table.row(n, x)
