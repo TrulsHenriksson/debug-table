@@ -5,7 +5,7 @@ Designed especially for numerical algorithms, where it's convenient to only chan
 
 ## Basic example
 
-For a first example, consider the minimal example below (from `examples/runaway_process.py`). We want to illustrate a runaway process by printing a table of the values in each iteration.
+Consider the minimal example from `examples/runaway_process.py`. We want to illustrate a runaway process by printing a table of the values in each iteration.
 ```python
 from debug_table import DebugTable
 
@@ -41,11 +41,28 @@ Note that the second column is 20 characters wide and has centered strings and r
 
 ## Nested tables
 
-For an example of nested tables, check out `examples/heron_sqrt.py`. The initialization of the tables looks like this:
+For an example of nested tables, check out `examples/heron_sqrt.py`. The full code is shown below.
 ```python
+from debug_table import DebugTable
+
+
 outer_table = DebugTable("^7", ("^20", "<20.16f"), print_depth=2)
 inner_table = outer_table.nest(("^12", ">12"), ("^20", "<20.16f"))
 innerest_table = inner_table.nest("^3", "^4", "^5", "^4", "^3", "^3")
+
+outer_table.header("n", "sqrt(n)")
+for n in range(1, 10):
+    # Heron's algorithm for sqrt(n)
+    x = n / 2
+    inner_table.header("Iteration", "Approximation")
+    inner_table.row(0, x)
+    for i in range(6):
+        x = 0.5 * (x + n / x)
+
+        innerest_table.header(*"One more table just for fun".split())
+        inner_table.row(i + 1, x)
+
+    outer_table.row(n, x)
 ```
 The last two tables are nested within each other, but since the top-most table has `print_depth=2`, only the top two tables are actually printed. The output is the following.
 ```
@@ -73,7 +90,20 @@ The last two tables are nested within each other, but since the top-most table h
    2    ┃ 1.4142135623730949  
 (...)
 ```
-With `print_depth=0`, nothing is printed and no computational time is wasted.
+With `print_depth=0`, nothing is printed and no computational time is wasted. With `print_depth=3`, the result is:
+```
+   n    ┃       sqrt(n)       
+━━━━━━━━╋━━━━━━━━━━━━━━━━━━━━━
+        ┃                      Iteration   ┃    Approximation    
+        ┃                     ━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━━━━━━━
+        ┃                                0 ┃ 0.5000000000000000  
+        ┃                                  ┃                     One ┃ more ┃ table ┃ just ┃ for ┃ fun
+        ┃                                  ┃                     ━━━━╋━━━━━━╋━━━━━━━╋━━━━━━╋━━━━━╋━━━━
+        ┃                                1 ┃ 1.2500000000000000  
+        ┃                                  ┃                     One ┃ more ┃ table ┃ just ┃ for ┃ fun
+        ┃                                  ┃                     ━━━━╋━━━━━━╋━━━━━━━╋━━━━━━╋━━━━━╋━━━━
+(...)
+```
 
 ## Tabulating arrays
 

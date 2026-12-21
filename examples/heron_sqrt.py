@@ -1,6 +1,5 @@
 from debug_table import DebugTable
 
-
 outer_table = DebugTable("^7", ("^20", "<20.16f"), print_depth=2)
 inner_table = outer_table.nest(("^12", ">12"), ("^20", "<20.16f"))
 innerest_table = inner_table.nest("^3", "^4", "^5", "^4", "^3", "^3")
