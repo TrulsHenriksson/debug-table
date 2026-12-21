@@ -34,7 +34,7 @@ class DebugTable:
         Parameters
         ----------
         col_formats : tuple[str, str] or str
-            Tuples of formats for headers and values respectively. Used
+            Tuples of formats for strings and floats respectively. Used
             in f-strings like `f"{header:{format}}"`, so should consist
             of a full format specification, without the fill part. See
             https://docs.python.org/3/library/string.html#format-specification-mini-language.
@@ -61,7 +61,7 @@ class DebugTable:
         Parameters
         ----------
         col_formats : tuple[str, str] or str
-            Tuples of formats for headers and values respectively. Used
+            Tuples of formats for strings and floats respectively. Used
             in f-strings like `f"{header:{format}}"`, so should consist
             of a full format specification, without the fill part. See
             https://docs.python.org/3/library/string.html#format-specification-mini-language.
@@ -77,7 +77,7 @@ class DebugTable:
     def header(self, *headers: str):
         """Print a header row with divider below.
 
-        Uses the header formats (first in the tuples of `self.col_formats`)
+        Uses the string formats (first in the tuples of `self.col_formats`)
         to format the headers.
         """
         print(
@@ -87,7 +87,7 @@ class DebugTable:
             ),
             file=self.file,
         )
-        print(self.indent + self.divider_row, file=self.file)
+        print(self.indent + self.divider_row, file=self.file, flush=True)
 
     def _split_value(self, value: Any, str_fmt: str, val_fmt: str, num_lines: int) -> Iterable[str]:
         lines_left = num_lines
@@ -116,7 +116,7 @@ class DebugTable:
     def row(self, *values: Any):
         """Print a row of values.
 
-        Uses the value formats (second in the tuples of
+        Uses the float formats (second in the tuples of
         `self.col_formats`) to format the values.
         """
         num_lines = min(
@@ -134,7 +134,7 @@ class DebugTable:
             self._split_value(value, *col_format, num_lines)
             for value, col_format in zip(values, self.col_formats)
         )):
-            print(self.indent + self.col_sep.join(line_strings), file=self.file)
+            print(self.indent + self.col_sep.join(line_strings), file=self.file, flush=True)
 
 
 class DebugTableAscii(DebugTable):
