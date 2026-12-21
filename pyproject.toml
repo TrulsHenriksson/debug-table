@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling >= 1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "debug_table"
+version = "1.0.0"
+authors = [
+  { name="Truls Henriksson", email="trulshenriksson@gmail.com" },
+]
+description = "Easily pretty-print runtime data in nested tables."
+readme = "README.md"
+requires-python = ">=3.14"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+]
+license = "Unlicense"
+license-files = ["LICEN[CS]E*"]
+
+[project.urls]
+Homepage = "https://github.com/TrulsHenriksson/debug_table"
+Issues = "https://github.com/TrulsHenriksson/debug_table/issues"
