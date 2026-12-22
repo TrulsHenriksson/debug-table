@@ -8,7 +8,7 @@ def is_sequence(obj) -> bool:
 def limit_print_depth(method):
     @wraps(method)
     def wrapper(self: DebugTable, *args, **kwargs):
-        if self.print_depth <= 0:
+        if self.print_depth < 0:
             return
         return method(self, *args, **kwargs)
 
@@ -39,7 +39,7 @@ class DebugTable:
             of a full format specification, without the fill part. See
             https://docs.python.org/3/library/string.html#format-specification-mini-language.
         print_depth : int (default: infinite)
-            How many nested tables to display, including this one.
+            How many nested tables to display after this one.
         file : SupportsWrite or None
             File to write the table to.
         indent : str (default: "")

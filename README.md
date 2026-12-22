@@ -5,6 +5,8 @@ Designed especially for numerical algorithms, where it's convenient to only chan
 
 For even simpler code to do the same without nesting, check out [this GitHub Gist](https://gist.github.com/TrulsHenriksson/dc7a5b3dfc40693095255cfbcef9fde6).
 
+For a complete example of how this can be used in numerical algorithms, check out my implementations of [GMRES and the Inexact Newton's method](https://github.com/TrulsHenriksson/GMRES-Inexact-Newtons-method).
+
 ## Basic example
 
 Consider the minimal example from `examples/runaway_process.py`. We want to illustrate a runaway process by printing a table of the values in each iteration.
@@ -25,7 +27,7 @@ for i in range(10):
 ```
 This produces:
 ```
- Iteration ┃        Value        
+ Iteration ┃        Value
 ━━━━━━━━━━━╋━━━━━━━━━━━━━━━━━━━━━
          0 ┃                    2
          1 ┃                    4
@@ -67,40 +69,40 @@ for n in range(1, 10):
 ```
 The last two tables are nested within each other, but since the top-most table has `print_depth=2`, only the top two tables are actually printed. The output is the following.
 ```
-   n    ┃       sqrt(n)       
+   n    ┃       sqrt(n)
 ━━━━━━━━╋━━━━━━━━━━━━━━━━━━━━━
-        ┃                      Iteration   ┃    Approximation    
+        ┃                      Iteration   ┃    Approximation
         ┃                     ━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━━━━━━━
-        ┃                                0 ┃ 0.5000000000000000  
-        ┃                                1 ┃ 1.2500000000000000  
-        ┃                                2 ┃ 1.0249999999999999  
-        ┃                                3 ┃ 1.0003048780487804  
-        ┃                                4 ┃ 1.0000000464611474  
-        ┃                                5 ┃ 1.0000000000000011  
-        ┃                                6 ┃ 1.0000000000000000  
-   1    ┃ 1.0000000000000000  
-        ┃                      Iteration   ┃    Approximation    
+        ┃                                0 ┃ 0.5000000000000000
+        ┃                                1 ┃ 1.2500000000000000
+        ┃                                2 ┃ 1.0249999999999999
+        ┃                                3 ┃ 1.0003048780487804
+        ┃                                4 ┃ 1.0000000464611474
+        ┃                                5 ┃ 1.0000000000000011
+        ┃                                6 ┃ 1.0000000000000000
+   1    ┃ 1.0000000000000000
+        ┃                      Iteration   ┃    Approximation
         ┃                     ━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━━━━━━━
-        ┃                                0 ┃ 1.0000000000000000  
-        ┃                                1 ┃ 1.5000000000000000  
-        ┃                                2 ┃ 1.4166666666666665  
-        ┃                                3 ┃ 1.4142156862745097  
-        ┃                                4 ┃ 1.4142135623746899  
-        ┃                                5 ┃ 1.4142135623730949  
-        ┃                                6 ┃ 1.4142135623730949  
-   2    ┃ 1.4142135623730949  
+        ┃                                0 ┃ 1.0000000000000000
+        ┃                                1 ┃ 1.5000000000000000
+        ┃                                2 ┃ 1.4166666666666665
+        ┃                                3 ┃ 1.4142156862745097
+        ┃                                4 ┃ 1.4142135623746899
+        ┃                                5 ┃ 1.4142135623730949
+        ┃                                6 ┃ 1.4142135623730949
+   2    ┃ 1.4142135623730949
 (...)
 ```
 With `print_depth=0`, nothing is printed and no computational time is wasted. With `print_depth=3`, the result is:
 ```
-   n    ┃       sqrt(n)       
+   n    ┃       sqrt(n)
 ━━━━━━━━╋━━━━━━━━━━━━━━━━━━━━━
-        ┃                      Iteration   ┃    Approximation    
+        ┃                      Iteration   ┃    Approximation
         ┃                     ━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━━━━━━━
-        ┃                                0 ┃ 0.5000000000000000  
+        ┃                                0 ┃ 0.5000000000000000
         ┃                                  ┃                     One ┃ more ┃ table ┃ just ┃ for ┃ fun
         ┃                                  ┃                     ━━━━╋━━━━━━╋━━━━━━━╋━━━━━━╋━━━━━╋━━━━
-        ┃                                1 ┃ 1.2500000000000000  
+        ┃                                1 ┃ 1.2500000000000000
         ┃                                  ┃                     One ┃ more ┃ table ┃ just ┃ for ┃ fun
         ┃                                  ┃                     ━━━━╋━━━━━━╋━━━━━━━╋━━━━━━╋━━━━━╋━━━━
 (...)
@@ -126,30 +128,30 @@ for i in range(10):
 ```
 Result:
 ```
- Iteration   ┃        Value         ┃     Max residual    
+ Iteration   ┃        Value         ┃     Max residual
 ━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━━━━━━━
-             ┃                      ┃                     
-           0 ┃ 0.0000000000000000   ┃                     
-             ┃ 0.0500000000000000   ┃                     
-             ┃ 0.1000000000000000   ┃                     
-             ┃ 0.1500000000000000   ┃                     
-             ┃ 0.2000000000000000   ┃                     
-             ┃         ...          ┃                     
-             ┃ 0.8500000000000001   ┃                     
-             ┃ 0.9000000000000000   ┃                     
-             ┃ 0.9500000000000001   ┃                     
-             ┃ 1.0000000000000000   ┃                     
-             ┃                      ┃                     
-           1 ┃ 1.0000000000000000   ┃ 1.0000000000000000  
-             ┃ 0.9987502603949663   ┃                     
-             ┃ 0.9950041652780258   ┃                     
-             ┃ 0.9887710779360422   ┃                     
-             ┃ 0.9800665778412416   ┃                     
-             ┃         ...          ┃                     
-             ┃ 0.6599831458849821   ┃                     
-             ┃ 0.6216099682706644   ┃                     
-             ┃ 0.5816830894638835   ┃                     
-             ┃ 0.5403023058681398   ┃                     
+             ┃                      ┃
+           0 ┃ 0.0000000000000000   ┃
+             ┃ 0.0500000000000000   ┃
+             ┃ 0.1000000000000000   ┃
+             ┃ 0.1500000000000000   ┃
+             ┃ 0.2000000000000000   ┃
+             ┃         ...          ┃
+             ┃ 0.8500000000000001   ┃
+             ┃ 0.9000000000000000   ┃
+             ┃ 0.9500000000000001   ┃
+             ┃ 1.0000000000000000   ┃
+             ┃                      ┃
+           1 ┃ 1.0000000000000000   ┃ 1.0000000000000000
+             ┃ 0.9987502603949663   ┃
+             ┃ 0.9950041652780258   ┃
+             ┃ 0.9887710779360422   ┃
+             ┃ 0.9800665778412416   ┃
+             ┃         ...          ┃
+             ┃ 0.6599831458849821   ┃
+             ┃ 0.6216099682706644   ┃
+             ┃ 0.5816830894638835   ┃
+             ┃ 0.5403023058681398   ┃
 (...)
 ```
 Containers longer than 10 elements are written with `...` between the beginning and end. To change this number, subclass `DebugTable` and override the `max_lines_per_row` attribute.
